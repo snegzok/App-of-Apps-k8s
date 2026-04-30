@@ -1,0 +1,21 @@
+image:
+  repository: snegzok/grafana
+  tag: 11.3.0
+  pullPolicy: IfNotPresent
+
+ingress:
+  enabled: true
+  ingressClassName: traefik
+  annotations:
+    cert-manager.io/cluster-issuer: selfsigned-issuer
+  hosts:
+    - grafana.expert-only.online   # ← просто строка, не объект!
+  path: /
+  tls:
+    - secretName: grafana-tls-cert
+      hosts:
+        - grafana.expert-only.online
+
+persistence:
+  enabled: true
+  size: 3Gi

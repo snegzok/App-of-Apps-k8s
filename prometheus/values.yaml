@@ -1,0 +1,72 @@
+# Общие настройки
+grafana:
+  enabled: false
+
+# Alertmanager
+alertmanager:
+  enabled: false
+  alertmanagerSpec:
+    replicas: 1
+    secrets:
+      - alertmanager-tg-token
+    resources:
+      requests:
+        memory: 64Mi
+        cpu: 50m
+      limits:
+        memory: 128Mi
+        cpu: 100m
+
+  config:
+    global:
+      resolve_timeout: 5m
+    route:
+      group_by: ['alertname']
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 12h
+      receiver: 'telegram'
+      routes:
+      - receiver: 'null'
+        matchers:
+        - alertname="Watchdog"
+
+    receivers:
+    - name: 'telegram'
+      telegram_configs:
+      - bot_token_file: '/etc/alertmanager/secrets/alertmanager-tg-token/token'
+        chat_id: 7002594285
+        send_resolved: true
+        parse_mode: 'HTML'
+        message: |
+          {{ range .Alerts }}
+          <b>🔥 ALERT: {{ .Labels.alertname }}</b>
+          📌 Приложение: {{ .Labels.app }}
+          📝 Суть: {{ .Annotations.summary }}
+          ⏳ Началось: {{ .StartsAt.Format "15:04:05" }}
+          {{ end }}
+
+    - name: 'null'
+
+# Prometheus
+prometheus:
+  prometheusSpec:
+    retention: 1d       # Можно хранить подольше, раз данные на диске
+    replicas: 1
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          # Укажите ваш StorageClass (например, local-path, gp2, standard)
+          # storageClassName: standard 
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 5Gi # 10 ГБ диска хватит за глаза для тестов
+
+    resources:
+      requests:
+        memory: "512Mi"
+        cpu: "250m"
+      limits:
+        memory: "1Gi"   # Теперь память не тратится на хранение БД, 1 ГБ хватит
+        cpu: "1000m"

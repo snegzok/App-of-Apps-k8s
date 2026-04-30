@@ -1,0 +1,77 @@
+image:
+  repository: n8nio/n8n
+  tag: 2.17.3   # ← соответствует версии приложения
+  pullPolicy: IfNotPresent
+
+db:
+  type: postgresdb
+
+externalPostgresql:
+  host: postgresql.n8n.svc.cluster.local
+  port: 5432
+  database: n8n
+  username: n8n_user
+  existingSecret: n8n-secrets
+  # Пароль будет взят из Secret'а по ключу postgres-password
+
+ingress:
+  enabled: true
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  hosts:
+    - host: n8n.expert-only.online
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: n8n-tls
+      hosts:
+        - n8n.expert-only.online
+image:
+  repository: n8nio/n8n
+  tag: 2.17.3   # ← соответствует версии приложения
+  pullPolicy: IfNotPresent
+
+db:
+  type: postgresdb
+
+externalPostgresql:
+  host: postgresql.n8n.svc.cluster.local
+  port: 5432
+  database: n8n
+  username: n8n_user
+  existingSecret: n8n-secrets
+  # Пароль будет взят из Secret'а по ключу postgres-password
+
+ingress:
+  enabled: true
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  hosts:
+    - host: n8n.expert-only.online
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: n8n-tls
+      hosts:
+        - n8n.expert-only.online
+
+# ХРАНИЛИЩЕ ДЛЯ ФАЙЛОВ N8N
+
+main:
+  persistence:
+    enabled: true        # Включить PVC
+    size: 1Gi            # Размер диска
+    accessMode: ReadWriteOnce
+    mountPath: "/home/node/.n8n"
+
+
+# РЕСУРСЫ (опционально)
+resources:
+  requests:
+    memory: 256Mi
+    cpu: 100m
+  limits:
+    memory: 1Gi
+    cpu: 1000m
